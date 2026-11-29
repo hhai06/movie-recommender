@@ -38,13 +38,32 @@ def get_movie_titles(movie_ids, movies_df):
 # Hàm hiển thị bảng HTML chuẩn không bị lệch cột + thêm nút tìm kiếm
 def display_movie_table(df):
     df_display = df.copy()
-    # Tạo cột link tìm kiếm Google mở ở tab mới (target="_blank")
     df_display['Tìm kiếm'] = df_display['title'].apply(
-        lambda t: f'<a href="https://www.google.com/search?q={quote_plus(str(t) + " movie")}" target="_blank">🔍 Tìm phim</a>'
+        lambda t: f'<a href="https://www.google.com/search?q={quote_plus(str(t) + " movie")}" target="_blank">Tìm phim</a>'
     )
-    # Xuất HTML: index=False giúp movieId nằm cùng hàng tiêu đề; escape=False để hiện link bấm được
-    html_table = df_display.to_html(index=False, escape=False)
-    st.markdown(html_table, unsafe_allow_html=True)
+    
+    # Thêm class="movie-table" để CSS chỉ áp dụng cho bảng này
+    html_table = df_display.to_html(index=False, escape=False, classes='movie-table')
+    
+    # Tùy chỉnh độ rộng từng cột và chiều cao hàng bằng CSS
+    custom_css =
+    <style>
+        .movie-table {
+            width: 100%;               /* Bảng rộng hết khung hiển thị */
+            border-collapse: collapse;
+        }
+        .movie-table th, .movie-table td {
+            padding: 10px 12px;        /* Chỉnh độ cao (10px) và khoảng trống hai bên (12px) */
+            text-align: left;          /* Căn lề trái cho gọn */
+        }
+        /* Chỉnh độ rộng cụ thể cho từng cột (tổng nên bằng 100%) */
+        .movie-table th:nth-child(1), .movie-table td:nth-child(1) { width: 10%; }
+        .movie-table th:nth-child(2), .movie-table td:nth-child(2) { width: 45%; }
+        .movie-table th:nth-child(3), .movie-table td:nth-child(3) { width: 30%; }
+        .movie-table th:nth-child(4), .movie-table td:nth-child(4) { width: 15%; }
+    </style>
+    
+    st.markdown(custom_css + html_table, unsafe_allow_html=True)
 
 # ---------------- 2. CÁC PHƯƠNG PHÁP GỢI Ý ----------------
 
