@@ -39,16 +39,16 @@ def get_movie_titles(movie_ids, movies_df):
 def display_movie_table(df):
     df_display = df.copy()
     df_display['Tìm kiếm'] = df_display['title'].apply(
-        lambda t: f'<a href="https://www.google.com/search?q={quote_plus(str(t) + " movie")}" target="_blank">🔍 Tìm phim</a>'
+        lambda t: f'<a href="https://www.google.com/search?q={quote_plus(str(t) + " movie")}" target="_blank">Tìm phim</a>'
     )
     
     custom_css = """<style>
 .movie-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .movie-table th, .movie-table td { padding: 10px 12px; text-align: left; word-wrap: break-word; }
-.movie-table th:nth-child(1), .movie-table td:nth-child(1) { width: 12%; }
+.movie-table th:nth-child(1), .movie-table td:nth-child(1) { width: 10%; }
 .movie-table th:nth-child(2), .movie-table td:nth-child(2) { width: 43%; }
 .movie-table th:nth-child(3), .movie-table td:nth-child(3) { width: 30%; }
-.movie-table th:nth-child(4), .movie-table td:nth-child(4) { width: 15%; }
+.movie-table th:nth-child(4), .movie-table td:nth-child(4) { width: 17%; }
 </style>"""
     
     html_table = df_display.to_html(index=False, escape=False, classes='movie-table')
@@ -88,7 +88,7 @@ def get_genre_recommendations(selected_genres, movies_df, stats, top_n=10):
 
 # ---------------- 3. GIAO DIỆN STREAMLIT ----------------
 st.title("🎬 Movie Recommender Mini")
-st.write("Hệ thống gợi ý phim xử lý cả cá nhân hóa và bài toán Cold-Start.")
+st.write("Hệ thống gợi ý phim xử lý cá nhân hóa và bài toán Cold-Start.")
 
 st.sidebar.header("Tùy chọn User")
 user_type = st.sidebar.radio("Phân loại người dùng:", ["Người dùng đã có dữ liệu", "Người dùng mới"])
