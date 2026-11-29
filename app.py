@@ -42,26 +42,24 @@ def display_movie_table(df):
         lambda t: f'<a href="https://www.google.com/search?q={quote_plus(str(t) + " movie")}" target="_blank">Tìm phim</a>'
     )
     
-    # Thêm class="movie-table" để CSS chỉ áp dụng cho bảng này
     html_table = df_display.to_html(index=False, escape=False, classes='movie-table')
     
-    # Tùy chỉnh độ rộng từng cột và chiều cao hàng bằng CSS
-    custom_css =
+    custom_css = """
     <style>
         .movie-table {
-            width: 100%;               
+            width: 100%;
             border-collapse: collapse;
         }
         .movie-table th, .movie-table td {
             padding: 10px 12px;
-            text-align: left;   
+            text-align: left;
         }
-        /* Chỉnh độ rộng cụ thể cho từng cột (tổng nên bằng 100%) */
         .movie-table th:nth-child(1), .movie-table td:nth-child(1) { width: 10%; }
         .movie-table th:nth-child(2), .movie-table td:nth-child(2) { width: 45%; }
         .movie-table th:nth-child(3), .movie-table td:nth-child(3) { width: 30%; }
         .movie-table th:nth-child(4), .movie-table td:nth-child(4) { width: 15%; }
     </style>
+    """
     
     st.markdown(custom_css + html_table, unsafe_allow_html=True)
 
