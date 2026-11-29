@@ -1,10 +1,11 @@
 import pandas as pd
 import numpy as np
 import streamlit as st
+from urllib.parse import quote_plus
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import NearestNeighbors
 
-# 1. TẢI VÀ CHUẨN BỊ DỮ LIỆU
+# ---------------- 1. TẢI VÀ CHUẨN BỊ DỮ LIỆU ----------------
 @st.cache_data
 def load_data():
     ratings = pd.read_csv('ratings.csv')
@@ -16,14 +17,12 @@ def load_data():
     knn_model = NearestNeighbors(metric='cosine', algorithm='brute')
     knn_model.fit(user_item_matrix.values)
     
-    # Lấy danh sách tất cả các thể loại (loại bỏ giá trị rỗng/không hợp lệ)
     all_genres = set()
     for genres in movies['genres'].dropna().str.split('|'):
         all_genres.update(genres)
     all_genres.discard('(no genres listed)')
     sorted_genres = sorted(list(all_genres))
     
-    # Tính toán trước bảng thống kê (Popularity) cho toàn bộ phim để dùng chung
     stats = train_data.groupby('movieId').agg(
         rating_count=('rating', 'count'),
         rating_mean=('rating', 'mean')
@@ -34,18 +33,25 @@ def load_data():
 ratings_df, movies_df, train_df, matrix, knn, genre_list, movie_stats = load_data()
 
 def get_movie_titles(movie_ids, movies_df):
-    return movies_df[movies_df['movieId'].isin(movie_ids)][['movieId', 'title', 'genres']]
+    return movies_df[movies_df['movieId'].isin(movie_ids)][['movieId', 'title', 'genres']].copy()
 
+# Hàm hiển thị bảng HTML chuẩn không bị lệch cột + thêm nút tìm kiếm
+def display_movie_table(df):
+    df_display = df.copy()
+    # Tạo cột link tìm kiếm Google mở ở tab mới (target="_blank")
+    df_display['Tìm kiếm'] = df_display['title'].apply(
+        lambda t: f'<a href="https://www.google.com/search?q={quote_plus(str(t) + " movie")}" target="_blank">🔍 Tìm phim</a>'
+    )
+    # Xuất HTML: index=False giúp movieId nằm cùng hàng tiêu đề; escape=False để hiện link bấm được
+    html_table = df_display.to_html(index=False, escape=False)
+    st.markdown(html_table, unsafe_allow_html=True)
 
+# ---------------- 2. CÁC PHƯƠNG PHÁP GỢI Ý ----------------
 
-# 2. CÁC PHƯƠNG PHÁP GỢI Ý
-
-# Phương pháp 1: Gợi ý các phim đang phổ biến
 def get_popular_movies(stats, movies_df, min_ratings=50, top_n=10):
     popular = stats[stats['rating_count'] >= min_ratings].sort_values(by='rating_mean', ascending=False).head(top_n)
     return get_movie_titles(popular.index.tolist(), movies_df)
 
-# Phương pháp 2: Gợi ý cá nhân hóa (K-NN Collaborative Filtering)
 def get_cf_recommendations(user_id, matrix, model, movies_df, top_n=10):
     if user_id not in matrix.index:
         return None 
@@ -63,25 +69,17 @@ def get_cf_recommendations(user_id, matrix, model, movies_df, top_n=10):
     top_movie_ids = movie_scores.nlargest(top_n).index.tolist()
     return get_movie_titles(top_movie_ids, movies_df)
 
-# Phương pháp 3: Gợi ý theo thể loại cho người dùng mới
 def get_genre_recommendations(selected_genres, movies_df, stats, top_n=10):
-    # Lọc phim có chứa ít nhất một trong các thể loại được chọn
     pattern = '|'.join(selected_genres)
     filtered_movies = movies_df[movies_df['genres'].str.contains(pattern, case=False, na=False)]
-    
-    # Kết hợp với bảng thống kê điểm số
     merged = pd.merge(filtered_movies, stats, on='movieId')
-    
-    # Lọc các phim có ít nhất 20 lượt đánh giá để đảm bảo chất lượng, sau đó sắp xếp theo điểm trung bình
     top_movies = merged[merged['rating_count'] >= 20].sort_values(by='rating_mean', ascending=False).head(top_n)
-    return top_movies[['movieId', 'title', 'genres']]
+    return top_movies[['movieId', 'title', 'genres']].copy()
 
-
-
-# 3. GIAO DIỆN STREAMLIT
+# ---------------- 3. GIAO DIỆN STREAMLIT ----------------
 st.title("🎬 Movie Recommender Mini")
-st.write("Hệ thống gợi ý phim cá nhân hóa (KNN) và bài toán Cold-Start.")
-st.write("Nhóm 11 vippro(Hải vip nhất)")
+st.write("Hệ thống gợi ý phim xử lý cả cá nhân hóa (KNN) và bài toán Cold-Start.")
+
 st.sidebar.header("Tùy chọn User")
 user_type = st.sidebar.radio("Phân loại người dùng:", ["Người dùng đã có dữ liệu", "Người dùng mới"])
 
@@ -99,7 +97,7 @@ if st.button("Lấy danh sách gợi ý"):
         cf_recs = get_cf_recommendations(selected_user, matrix, knn, movies_df, top_n=10)
         
         if cf_recs is not None and not cf_recs.empty:
-            st.markdown(cf_recs.set_index('movieId').to_html(), unsafe_allow_html=True)
+            display_movie_table(cf_recs)
         else:
             st.info("Chưa đủ dữ liệu.")
             
@@ -108,7 +106,7 @@ if st.button("Lấy danh sách gợi ý"):
         if selected_genres:
             genre_recs = get_genre_recommendations(selected_genres, movies_df, movie_stats, top_n=10)
             if not genre_recs.empty:
-                st.markdown(genre_recs.set_index('movieId').to_html(), unsafe_allow_html=True)
+                display_movie_table(genre_recs)
             else:
                 st.warning("Không tìm thấy phim phù hợp với thể loại này hoặc chưa đủ lượt đánh giá.")
         else:
@@ -117,4 +115,4 @@ if st.button("Lấy danh sách gợi ý"):
     st.markdown("---")
     st.subheader("Gợi ý phim thịnh hành chung (Popularity Baseline)")
     pop_recs = get_popular_movies(movie_stats, movies_df, top_n=10)
-    st.markdown(pop_recs.set_index('movieId').to_html(), unsafe_allow_html=True)
+    display_movie_table(pop_recs)
