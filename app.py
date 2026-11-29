@@ -5,7 +5,7 @@ from urllib.parse import quote_plus
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import NearestNeighbors
 
-# ---------------- 1. TẢI VÀ CHUẨN BỊ DỮ LIỆU ----------------
+# 1. TẢI VÀ CHUẨN BỊ DỮ LIỆU
 @st.cache_data
 def load_data():
     ratings = pd.read_csv('ratings.csv')
@@ -35,7 +35,7 @@ ratings_df, movies_df, train_df, matrix, knn, genre_list, movie_stats = load_dat
 def get_movie_titles(movie_ids, movies_df):
     return movies_df[movies_df['movieId'].isin(movie_ids)][['movieId', 'title', 'genres']].copy()
 
-# Hàm hiển thị bảng HTML chuẩn không bị lệch cột + thêm nút tìm kiếm
+# Hàm hiển thị
 def display_movie_table(df):
     df_display = df.copy()
     df_display['Tìm kiếm'] = df_display['title'].apply(
@@ -56,7 +56,7 @@ def display_movie_table(df):
     st.markdown(custom_css, unsafe_allow_html=True)
     st.markdown(html_table, unsafe_allow_html=True)
 
-# ---------------- 2. CÁC PHƯƠNG PHÁP GỢI Ý ----------------
+# 2. CÁC PHƯƠNG PHÁP GỢI Ý
 
 def get_popular_movies(stats, movies_df, min_ratings=50, top_n=10):
     popular = stats[stats['rating_count'] >= min_ratings].sort_values(by='rating_mean', ascending=False).head(top_n)
@@ -86,7 +86,7 @@ def get_genre_recommendations(selected_genres, movies_df, stats, top_n=10):
     top_movies = merged[merged['rating_count'] >= 20].sort_values(by='rating_mean', ascending=False).head(top_n)
     return top_movies[['movieId', 'title', 'genres']].copy()
 
-# ---------------- 3. GIAO DIỆN STREAMLIT ----------------
+# 3. GIAO DIỆN STREAMLIT
 st.title("🎬 Movie Recommender Mini")
 st.write("Hệ thống gợi ý phim xử lý cá nhân hóa và bài toán Cold-Start.")
 
@@ -123,6 +123,6 @@ if st.button("Lấy danh sách gợi ý"):
             st.warning("Vui lòng chọn ít nhất một thể loại từ menu bên trái.")
             
     st.markdown("---")
-    st.subheader("Gợi ý phim thịnh hành chung (Popularity Baseline)")
+    st.subheader("Gợi ý phim thịnh hành chung")
     pop_recs = get_popular_movies(movie_stats, movies_df, top_n=10)
     display_movie_table(pop_recs)
