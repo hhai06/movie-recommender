@@ -49,12 +49,12 @@ def display_movie_table(df):
     custom_css =
     <style>
         .movie-table {
-            width: 100%;               /* Bảng rộng hết khung hiển thị */
+            width: 100%;               
             border-collapse: collapse;
         }
         .movie-table th, .movie-table td {
-            padding: 10px 12px;        /* Chỉnh độ cao (10px) và khoảng trống hai bên (12px) */
-            text-align: left;          /* Căn lề trái cho gọn */
+            padding: 10px 12px;
+            text-align: left;   
         }
         /* Chỉnh độ rộng cụ thể cho từng cột (tổng nên bằng 100%) */
         .movie-table th:nth-child(1), .movie-table td:nth-child(1) { width: 10%; }
@@ -97,7 +97,7 @@ def get_genre_recommendations(selected_genres, movies_df, stats, top_n=10):
 
 # ---------------- 3. GIAO DIỆN STREAMLIT ----------------
 st.title("🎬 Movie Recommender Mini")
-st.write("Hệ thống gợi ý phim xử lý cả cá nhân hóa (KNN) và bài toán Cold-Start.")
+st.write("Hệ thống gợi ý phim xử lý cả cá nhân hóa và bài toán Cold-Start.")
 
 st.sidebar.header("Tùy chọn User")
 user_type = st.sidebar.radio("Phân loại người dùng:", ["Người dùng đã có dữ liệu", "Người dùng mới"])
