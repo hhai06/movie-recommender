@@ -39,29 +39,22 @@ def get_movie_titles(movie_ids, movies_df):
 def display_movie_table(df):
     df_display = df.copy()
     df_display['Tìm kiếm'] = df_display['title'].apply(
-        lambda t: f'<a href="https://www.google.com/search?q={quote_plus(str(t) + " movie")}" target="_blank">Tìm phim</a>'
+        lambda t: f'<a href="https://www.google.com/search?q={quote_plus(str(t) + " movie")}" target="_blank">🔍 Tìm phim</a>'
     )
+    
+    custom_css = """<style>
+.movie-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.movie-table th, .movie-table td { padding: 10px 12px; text-align: left; word-wrap: break-word; }
+.movie-table th:nth-child(1), .movie-table td:nth-child(1) { width: 12%; }
+.movie-table th:nth-child(2), .movie-table td:nth-child(2) { width: 43%; }
+.movie-table th:nth-child(3), .movie-table td:nth-child(3) { width: 30%; }
+.movie-table th:nth-child(4), .movie-table td:nth-child(4) { width: 15%; }
+</style>"""
     
     html_table = df_display.to_html(index=False, escape=False, classes='movie-table')
     
-    custom_css = """
-    <style>
-        .movie-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .movie-table th, .movie-table td {
-            padding: 10px 12px;
-            text-align: left;
-        }
-        .movie-table th:nth-child(1), .movie-table td:nth-child(1) { width: 10%; }
-        .movie-table th:nth-child(2), .movie-table td:nth-child(2) { width: 45%; }
-        .movie-table th:nth-child(3), .movie-table td:nth-child(3) { width: 30%; }
-        .movie-table th:nth-child(4), .movie-table td:nth-child(4) { width: 15%; }
-    </style>
-    """
-    
-    st.markdown(custom_css + html_table, unsafe_allow_html=True)
+    st.markdown(custom_css, unsafe_allow_html=True)
+    st.markdown(html_table, unsafe_allow_html=True)
 
 # ---------------- 2. CÁC PHƯƠNG PHÁP GỢI Ý ----------------
 
